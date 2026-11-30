@@ -114,4 +114,5 @@ export const socios = [
     { name: "INGECON", url: "https://ingeconsub.cl/", logo: "/images/socios/Ingecon.webp" },
     { name: "Fran Booster", url: "https://www.franbooster.com", logo: "/images/socios/Fran.webp" },
     { name: "SIGMA", url: "https://www.sigmasa.cl", logo: "/images/socios/SIGMA.webp" },
+    { name: "Grupo Patio", url: "https://patio.cl", logo: "/images/socios/GrupoPatio.webp" },
 ];
