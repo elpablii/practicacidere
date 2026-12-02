@@ -3,6 +3,8 @@ import React from "react";
 
 const sociosLogos = [
     "/images/socios/WILUG.webp",
+    "/images/socios/BS.webp",
+    "/images/socios/GrupoPatio.webp",
     "/images/socios/MIBE.webp",
     "/images/socios/Nealux.webp",
     "/images/socios/factor ambiental.webp",
@@ -28,6 +30,8 @@ const sociosLogos = [
     "/images/socios/Ingecon.webp",
     "/images/socios/Fran.webp",
     "/images/socios/SIGMA.webp",
+    "/images/socios/WILUG.webp",
+    "/images/socios/GrupoPatio.webp",
     "/images/socios/Aguas-del-Valle.webp",
     "/images/socios/aiep.webp",
     "/images/socios/ALBA.webp",

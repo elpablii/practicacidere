@@ -115,4 +115,5 @@ export const socios = [
     { name: "Fran Booster", url: "https://www.franbooster.com", logo: "/images/socios/Fran.webp" },
     { name: "SIGMA", url: "https://www.sigmasa.cl", logo: "/images/socios/SIGMA.webp" },
     { name: "Grupo Patio", url: "https://patio.cl", logo: "/images/socios/GrupoPatio.webp" },
+    { name: "Metalurgia BS", url: "https://www.bsconstruccionchile.com/", logo: "/images/socios/BS.webp" },
 ];
