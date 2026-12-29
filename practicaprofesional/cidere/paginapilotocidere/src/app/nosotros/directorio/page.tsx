@@ -24,12 +24,7 @@ const DirectorioPage = () => {
             image: "/images/directorio/vicepresidente-luiscarmona.webp",
             imageClass: "scale-[1.2] translate-y-0",
         },
-        {
-            name: "Gastón Yver Hudson",
-            role: "Secretario",
-            company: "Phillips, Yver y Cía. Abogados",
-            image: "/images/directorio/secretario-gastonyver.webp",
-        },
+    
         {
             name: "Yerko Rendic Vladislav",
             role: "Tesorero",

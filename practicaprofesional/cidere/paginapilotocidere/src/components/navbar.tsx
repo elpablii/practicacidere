@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import logoCidere from "@/assets/logos/LOGOS CIDERE SIN PALA_Mesa de trabajo 1.png";
+import logoCidere from "@/assets/logos/cidere-logo-azul.webp";
 
 const Navbar = () => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -53,7 +53,7 @@ const Navbar = () => {
                     {/* Logo */}
                     <div className="flex-shrink-0 flex items-center h-full">
                         <Link href="/" onClick={closeAll}>
-                            <Image src={logoCidere} alt="Logo CIDERE" width={300} height={98} priority className="cursor-pointer w-[190px] md:w-[300px] h-auto" />
+                            <Image src={logoCidere} alt="Logo CIDERE" width={300} height={169} priority unoptimized className="cursor-pointer w-[145px] md:w-[210px] h-auto" />
                         </Link>
                     </div>
 

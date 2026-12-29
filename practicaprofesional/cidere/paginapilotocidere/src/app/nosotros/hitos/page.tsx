@@ -245,7 +245,15 @@ const hitos: Hito[] = [
         title: "50 Aniversario",
         description: `CIDERE cumple medio siglo de presencia en la región, con ${socios.length} empresas socias y una visión clara hacia el desarrollo sostenible de la región.`,
         image: "/images/fotos-banners-y-tarjetas/Slide2VerSocios.webp"
-    }
+    },
+    
+    {
+  year: "2026",
+  title: "Nueva identidad visual de CIDERE",
+  description: "El 30 de diciembre, en el marco de sus 50 años, CIDERE presenta una nueva identidad visual que refleja su evolución institucional, su compromiso con la innovación y su propósito de conectar para desarrollar la Región de Coquimbo.",
+  image: "/images/linea de tiempo/cidere-nueva-identidad-2026.webp",
+  isLogo: false,
+}
 ];
 
 const decades = ["1976-1985", "1986-1995", "1996-2005", "2006-2015", "2016-2026"];

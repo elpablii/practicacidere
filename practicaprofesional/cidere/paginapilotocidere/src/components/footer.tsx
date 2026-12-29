@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import logoCidere from "@/assets/logos/LOGOS CIDERE SIN PALA-02.png";
+import logoCidere from "@/assets/logos/cidere-logo-blanco.webp";
 
 const Footer = () => {
 
@@ -57,6 +57,7 @@ const Footer = () => {
                                 alt="CIDERE Coquimbo"
                                 width={400}
                                 height={400}
+                                unoptimized
                                 className="brightness-0 invert opacity-90 transition-all hover:opacity-100 w-[180px] md:w-[240px] lg:w-[320px] xl:w-[360px] h-auto object-contain"
                             />
                         </div>

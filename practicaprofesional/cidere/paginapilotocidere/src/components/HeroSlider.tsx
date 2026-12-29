@@ -1,188 +1,174 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 
+const folder = "/images/fotos-banners-y-tarjetas/";
 const slides = [
-    {
-        id: 1,
-        image: "/images/fotos-banners-y-tarjetas/banner-pagina-web-nueva.webp",
-        badge: "",
-        title: "",
-        desc: "",
-        primaryBtn: {
-            text: "",
-            link: ""
-        },
-        secondaryBtn: {
-            text: "",
-            link: ""
-        }
-    },
-    {
-        id: 2,
-        image: "/images/fotos-banners-y-tarjetas/tercer-banner-pagina-inicio-socios.webp",
-        badge: "",
-        title: "Nuestros Socios",
-        desc: "Conoce a las organizaciones que forman parte de nuestra red de socios",
-        primaryBtn: { text: "Revísalos aquí", link: "/socios" },
-        secondaryBtn: {
-            text: "",
-            link: ""
-        }
-    },
-    {
-        id: 3,
-        image: "/images/fotos-banners-y-tarjetas/Slide1RDS.webp",
-        badge: "",
-        title: "",
-        desc: "",
-        primaryBtn: {
-            text: "Descubre RDS",
-            link: "https://rdscidere.cl"
-        },
-        secondaryBtn: {
-            text: "",
-            link: ""
-        }
-    },
-    {
-        id: 4,
-        image: "/images/fotos-banners-y-tarjetas/segundo-banner-pagina-inicio.webp",
-        badge: "",
-        title: "Sé parte de CIDERE",
-        desc: "Empieza tu proceso de ingreso y postula para ser parte del desarrollo regional",
-        primaryBtn: { text: "Hazte Socio", link: "/hazte-socio" },
-        secondaryBtn: { text: "", link: "" }
-    },
-    {
-        id: 5,
-        image: "/images/fotos-banners-y-tarjetas/quinto-banner-inicio.webp",
-        badge: "",
-        title: "Registro Regional de Proveedores",
-        desc: "Conecta con proveedores de la Región de Coquimbo",
-        primaryBtn: { text: "Sé parte del Espacio Industrial Minero", link: "https://www.espacioindustria.cl/" },
-        secondaryBtn: { text: "", link: "" }
-    },
+    { file: "01-cidere-nueva-identidad", label: "Nueva identidad visual de CIDERE", detail: "La misma historia, una nueva imagen", seconds: 9, href: "", linkText: "" },
+    { file: "02-instituciones-socias", label: "Nuestras instituciones socias", detail: "Conoce a las organizaciones que forman parte de nuestra red", seconds: 8, href: "/socios", linkText: "Conoce a nuestros socios" },
+    { file: "03-rds", label: "RDS (Red de Socios)", detail: "Más conexión. Transforma tu experiencia como institución socia de CIDERE", seconds: 8, href: "https://rdscidere.cl", linkText: "Descubre RDS" },
+    { file: "04-se-parte-de-cidere", label: "Sé parte de CIDERE", detail: "Empieza tu proceso de ingreso y postula para ser parte del desarrollo regional", seconds: 8, href: "/hazte-socio", linkText: "Hazte socio" },
+    { file: "05-registro-proveedores", label: "Registro Regional de Proveedores", detail: "Conecta con empresas proveedoras de la Región de Coquimbo", seconds: 8, href: "https://www.espacioindustria.cl/", linkText: "Visita Espacio Industrial Minero" },
 ];
 
 const HeroSlider = () => {
     const [current, setCurrent] = useState(0);
-
-    const nextSlide = () => setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-    const prevSlide = () => setCurrent((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+    const [paused, setPaused] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [ready, setReady] = useState(false);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const slide = slides[current];
+    const poster = folder + slide.file + ".webp";
+    const video = folder + slide.file + ".mp4";
 
     useEffect(() => {
-        const timer = setInterval(nextSlide, 7000);
-        return () => clearInterval(timer);
-    }, [current]);
+        const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (preference.matches) setPaused(true);
+        setReady(true);
+        const handlePreference = (event: MediaQueryListEvent) => {
+            if (event.matches) setPaused(true);
+        };
+        preference.addEventListener("change", handlePreference);
+        return () => preference.removeEventListener("change", handlePreference);
+    }, []);
+
+    const goToSlide = (index: number) => {
+        if (index === current) return;
+        setFailed(false);
+        setCurrent(index);
+    };
+
+    const nextSlide = () => goToSlide((current + 1) % slides.length);
+    const prevSlide = () => goToSlide((current + slides.length - 1) % slides.length);
+
+    useEffect(() => {
+        if (!ready) return;
+        const player = videoRef.current;
+        if (paused) {
+            player?.pause();
+            return;
+        }
+
+        let active = true;
+        if (player && !failed) {
+            if (player.ended) player.currentTime = 0;
+            player.play().catch(() => {
+                if (active) setFailed(true);
+            });
+        }
+
+        const timer = window.setTimeout(() => {
+            setFailed(false);
+            setCurrent((prev) => (prev + 1) % slides.length);
+        }, failed ? slide.seconds * 1000 : (slide.seconds + 6) * 1000);
+
+        return () => {
+            active = false;
+            window.clearTimeout(timer);
+        };
+    }, [current, paused, ready, failed, slide.seconds]);
+
+    const media = (
+        <div className="absolute inset-0 overflow-hidden bg-gray-900">
+            <img
+                src={poster}
+                alt={slide.label + ". " + slide.detail}
+                className="absolute inset-0 w-full h-full object-cover object-center"
+                draggable={false}
+            />
+            {ready && !failed && (
+                <video
+                    key={slide.file}
+                    ref={videoRef}
+                    src={video}
+                    poster={poster}
+                    muted
+                    playsInline
+                    preload={paused ? "none" : "auto"}
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                    aria-hidden="true"
+                    onEnded={() => {
+                        if (!paused) nextSlide();
+                    }}
+                    onError={() => setFailed(true)}
+                />
+            )}
+        </div>
+    );
 
     return (
-        <section className="relative w-full max-w-[1920px] mx-auto h-[240px] sm:h-[350px] md:h-[450px] lg:h-[550px] xl:h-[600px] bg-gray-900 overflow-hidden">
+        <section aria-label="Carrusel de CIDERE" className="w-full max-w-[1920px] mx-auto">
+            {/* VIDEO DEL BANNER */}
+            <div className="relative w-full aspect-[2/1] sm:aspect-[12/5] lg:aspect-[16/5] bg-gray-900 overflow-hidden">
+                {slide.href ? (
+                    <Link
+                        href={slide.href}
+                        aria-label={slide.linkText}
+                        className="absolute inset-0 z-10 block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white"
+                        onFocus={() => setPaused(true)}
+                    >
+                        {media}
+                    </Link>
+                ) : (
+                    media
+                )}
 
-            {/* SLIDES */}
-            {slides.map((slide, index) => (
-                <div
-                    key={slide.id}
-                    aria-hidden={index !== current}
-                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === current ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-                        }`}
+                <button
+                    type="button"
+                    onClick={prevSlide}
+                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 p-2 sm:p-3 rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm border border-white/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+                    aria-label="Anterior slide"
                 >
-                    {/* IMAGEN DE FONDO */}
-                    <div className="absolute inset-0">
-                        {slide.image && (
-                            <Image
-                                src={slide.image}
-                                alt={slide.title ? `Imagen de fondo para: ${slide.title.replace(/<\/?[^>]+(>|$)/g, "")}` : ""}
-                                fill
-                                priority={index === 0}
-                                className={`${slide.id === 3 ? 'object-contain md:object-cover' : slide.id === 1 ? 'object-cover object-center md:object-bottom md:scale-100' : 'object-cover'}`}
-                            />
-                        )}
+                    <ChevronLeftIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
 
-                        {slide.id !== 3 && slide.id !== 1 && (
-                            <div className="absolute inset-0 bg-black/50 md:bg-gradient-to-r md:from-primary/95 md:via-primary/70 md:to-transparent"></div>
-                        )}
-                    </div>
+                <button
+                    type="button"
+                    onClick={nextSlide}
+                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 p-2 sm:p-3 rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm border border-white/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+                    aria-label="Siguiente slide"
+                >
+                    <ChevronRightIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
+            </div>
 
+            {/* INDICADORES Y ENLACES */}
+            <div className="relative min-h-[56px] px-4 py-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-white border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                    {slides.map((item, i) => (
+                        <button
+                            type="button"
+                            key={item.file}
+                            onClick={() => goToSlide(i)}
+                            aria-label={"Mostrar: " + item.label}
+                            aria-current={i === current ? "true" : undefined}
+                            className="flex items-center justify-center h-8 px-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                            <span className={`block h-1.5 rounded-full transition-all ${i === current ? "w-8 bg-primary" : "w-2 bg-gray-300"}`} />
+                        </button>
+                    ))}
 
-                    <div className={`relative z-20 h-full flex ${slide.id === 3 ? 'items-end justify-center pb-8 sm:pb-8 md:pb-10 lg:pb-12 xl:pb-[3.5rem]' : 'items-center'}`}>
-                        <div className={`w-full ${slide.id === 3 ? 'flex justify-center' : 'max-w-7xl mx-auto px-12 sm:px-16 lg:px-20'}`}>
-                            <div className={`${slide.id === 3 ? 'text-center' : 'max-w-3xl'} focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white rounded-xl`} tabIndex={0}>
-
-                                {slide.badge && (
-                                    <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full mb-3 sm:mb-6">
-                                        <span className="text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest">
-                                            {slide.badge}
-                                        </span>
-                                    </div>
-                                )}
-
-                                {slide.title && (
-                                    <h1 className="text-2xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white leading-tight mb-2 sm:mb-5 drop-shadow-lg"
-                                        dangerouslySetInnerHTML={{ __html: slide.title }}
-                                    />
-                                )}
-
-
-                                {slide.desc && (
-                                    <p className="text-xs sm:text-base md:text-lg lg:text-xl text-gray-200 mb-4 sm:mb-8 leading-relaxed max-w-xl drop-shadow-md">
-                                        {slide.desc}
-                                    </p>
-                                )}
-
-
-                                <div className={`flex ${slide.id === 3 ? 'justify-center' : 'flex-col sm:flex-row'} gap-2 sm:gap-4`}>
-                                    {slide.primaryBtn.text && (
-                                        <Link
-                                            href={slide.primaryBtn.link}
-                                            className={`bg-white text-primary font-bold text-center hover:bg-gray-100 transition-all shadow-lg active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary whitespace-nowrap ${slide.id === 3 ? 'px-3 py-1.5 text-xs rounded-lg sm:px-8 sm:py-4 sm:text-base sm:rounded-xl lg:px-6 lg:py-3 lg:text-sm xl:text-base' : 'px-4 py-2 sm:px-8 sm:py-4 rounded-lg sm:rounded-xl text-xs sm:text-base'}`}
-                                        >
-                                            {slide.primaryBtn.text}
-                                        </Link>
-                                    )}
-                                    {slide.secondaryBtn.text && (
-                                        <Link
-                                            href={slide.secondaryBtn.link}
-                                            className="px-4 py-2 sm:px-8 sm:py-4 bg-white/10 backdrop-blur-sm text-white border border-white/30 font-bold rounded-lg sm:rounded-xl text-xs sm:text-base text-center hover:bg-white/20 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                                        >
-                                            {slide.secondaryBtn.text}
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            ))}
-
-
-            <button
-                onClick={prevSlide}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-1.5 sm:p-2 md:p-3 rounded-full bg-black/30 hover:bg-white/20 text-white transition-all backdrop-blur-sm border border-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
-                aria-label="Anterior slide"
-            >
-                <ChevronLeftIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-            <button
-                onClick={nextSlide}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-1.5 sm:p-2 md:p-3 rounded-full bg-black/30 hover:bg-white/20 text-white transition-all backdrop-blur-sm border border-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
-                aria-label="Siguiente slide"
-            >
-                <ChevronRightIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex space-x-3">
-                {slides.map((_, i) => (
                     <button
-                        key={i}
-                        onClick={() => setCurrent(i)}
-                        className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${current === i ? "w-8 bg-white" : "w-2 bg-white/30"
-                            }`}
-                        aria-label={`Ir a slide ${i + 1}`}
-                    />
-                ))}
+                        type="button"
+                        onClick={() => setPaused((prev) => !prev)}
+                        aria-label={paused ? "Reproducir carrusel" : "Pausar carrusel"}
+                        title={paused ? "Reproducir" : "Pausar"}
+                        className="h-8 w-8 flex justify-center items-center rounded-full text-primary hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                        <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+                    </button>
+                </div>
+
+                {slide.href && (
+                    <Link
+                        href={slide.href}
+                        onFocus={() => setPaused(true)}
+                        className="text-primary font-semibold text-sm underline underline-offset-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                    >
+                        {slide.linkText} <span aria-hidden="true">→</span>
+                    </Link>
+                )}
             </div>
         </section>
     );
