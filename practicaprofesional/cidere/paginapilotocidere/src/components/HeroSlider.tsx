@@ -5,7 +5,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 
 const folder = "/images/fotos-banners-y-tarjetas/";
 const slides = [
-    { file: "01-cidere-nueva-identidad", label: "Nueva identidad visual de CIDERE", detail: "La misma historia, una nueva imagen", seconds: 9, href: "", linkText: "" },
+    { file: "01-cidere-nueva-identidad-v2", label: "Nueva identidad visual de CIDERE", detail: "La misma historia, una nueva imagen", seconds: 9, href: "", linkText: "" },
     { file: "02-instituciones-socias", label: "Nuestras instituciones socias", detail: "Conoce a las organizaciones que forman parte de nuestra red", seconds: 8, href: "/socios", linkText: "Conoce a nuestros socios" },
     { file: "03-rds", label: "RDS (Red de Socios)", detail: "Más conexión. Transforma tu experiencia como institución socia de CIDERE", seconds: 8, href: "https://rdscidere.cl", linkText: "Descubre RDS" },
     { file: "04-se-parte-de-cidere", label: "Sé parte de CIDERE", detail: "Empieza tu proceso de ingreso y postula para ser parte del desarrollo regional", seconds: 8, href: "/hazte-socio", linkText: "Hazte socio" },
@@ -19,7 +19,9 @@ const HeroSlider = () => {
     const [ready, setReady] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const slide = slides[current];
-    const poster = folder + slide.file + ".webp";
+    const posterFinal = folder + slide.file + ".webp";
+    const posterInicio = folder + slide.file + "-inicio.webp";
+    const poster = failed || paused ? posterFinal : posterInicio;
     const video = folder + slide.file + ".mp4";
 
     useEffect(() => {
